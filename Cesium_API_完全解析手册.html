@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cesium API 完全解析手册 — 金华智慧城市态势监控平台</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;--warn:#d2991d;--red:#f85149;--code-bg:#1c2129;--hl:#1a2332}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:15px}
+nav{position:fixed;left:0;top:0;bottom:0;width:280px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:20px 16px;z-index:1000}
+nav h2{font-size:16px;color:var(--accent);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+nav a{display:block;color:var(--muted);text-decoration:none;font-size:13px;padding:4px 8px;border-radius:4px;transition:all .15s}
+nav a:hover{color:var(--text);background:var(--hl)}
+nav a.sub{padding-left:20px;font-size:12px}
+nav a.sub2{padding-left:32px;font-size:11px}
+main{margin-left:280px;max-width:1000px;padding:40px 60px 120px 60px}
+h1{font-size:32px;color:#fff;margin-bottom:8px;letter-spacing:-.5px}
+h1 .sub{font-size:16px;color:var(--muted);font-weight:400;display:block;margin-top:4px}
+h2{font-size:24px;color:#fff;margin:56px 0 16px;padding-top:24px;border-top:1px solid var(--border)}
+h3{font-size:19px;color:var(--accent);margin:36px 0 12px}
+h4{font-size:16px;color:#e6edf3;margin:24px 0 8px}
+p{margin:10px 0}
+a{color:var(--accent)}
+.flow-container{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;margin:20px 0;overflow-x:auto}
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.flow-node{background:var(--hl);border:1px solid var(--accent);color:var(--accent);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.flow-node.dim{border-color:var(--border);color:var(--muted);background:var(--code-bg)}
+.flow-arrow{color:var(--muted);font-size:18px;margin:0 2px}
+.flow-branch{margin-left:24px;padding-left:16px;border-left:2px dashed var(--border)}
+.flow-label{font-size:11px;color:var(--muted);margin-right:6px;text-transform:uppercase;letter-spacing:.5px}
+.code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;margin:14px 0;overflow:hidden}
+.code-block .header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.code-block .header .file{color:var(--green);font-weight:600;font-family:'SF Mono','Fira Code','Consolas',monospace}
+.code-block pre{padding:14px 16px;overflow-x:auto;margin:0;font-family:'SF Mono','Fira Code','Consolas',monospace;font-size:13px;line-height:1.65;color:#e6edf3}
+.cm{color:#8b949e;font-style:italic}
+.kw{color:#ff7b72}
+.fn{color:#d2a8ff}
+.str{color:#a5d6ff}
+.nu{color:#79c0ff}
+.ty{color:#ffa657}
+.explain{background:var(--hl);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;font-size:14px}
+.explain.warn{border-left-color:var(--warn);background:#1a1a14}
+.explain .title{font-weight:700;margin-bottom:4px;display:block}
+.extend{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin:20px 0}
+.extend .title{color:var(--warn);font-weight:700;font-size:15px;margin-bottom:8px}
+.extend .title::before{content:'🌐 '}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+th{background:var(--hl);color:var(--accent);text-align:left;padding:8px 12px;border:1px solid var(--border);font-weight:600}
+td{padding:7px 12px;border:1px solid var(--border);vertical-align:top}
+td.mono{font-family:'SF Mono','Consolas',monospace;font-size:12px;color:var(--green)}
+.interview{background:linear-gradient(135deg,#1a1a14 0%,#1a1414 100%);border:1px solid var(--warn);border-radius:10px;padding:18px 22px;margin:20px 0}
+.interview .title{color:var(--warn);font-weight:700;font-size:16px;margin-bottom:8px}
+.interview .title::before{content:'🎯 '}
+.interview li{margin:6px 0 6px 18px;font-size:14px}
+.summary{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:12px 0}
+.summary .title{font-weight:700;color:var(--green);margin-bottom:6px}
+@media(max-width:860px){nav{display:none}main{margin-left:0;padding:20px 24px}}
+</style>
+</head>
+<body>
+
+<nav>
+<h2>📖 Cesium API 完全解析</h2>
+<a href="#overview">项目总览</a>
+<a href="#flow-main">▸ 主线执行流程</a>
+<a href="#n0" class="sub">节点0：项目启动 main.ts</a>
+<a href="#n1" class="sub">节点1：Viewer 创建 useViewer.ts</a>
+<a href="#n2" class="sub">节点2：底图加载 ImageryLayer</a>
+<a href="#n3" class="sub">节点3：地形与3D建筑 3D Tiles</a>
+<a href="#n4" class="sub">节点4：GeoJSON 传感器加载</a>
+<a href="#n5" class="sub">节点5：交互总控 ScreenSpaceEventHandler</a>
+<a href="#n6" class="sub">节点6：点选查询 Scene.pick</a>
+<a href="#n7" class="sub">节点7：区域分析 多边形绘制+统计</a>
+<a href="#n8" class="sub">节点8：标牌标注 Billboard</a>
+<a href="#n9" class="sub">节点9：标牌删除模式</a>
+<a href="#n10" class="sub">节点10：巡检飞行 Camera.flyTo</a>
+<a href="#n11" class="sub">节点11：坐标转换工具</a>
+<a href="#n12" class="sub">节点12：全局状态 Pinia Store</a>
+<a href="#interview">面试速查 &amp; 追问</a>
+</nav>
+
+<main>
+
+<h1>Cesium API 完全解析手册<span class="sub">金华智慧城市 — 基础设施态势监控平台 &nbsp;|&nbsp; 沿主线执行流程，逐个节点深入剖析</span></h1>
+
+<p style="font-size:16px;color:var(--muted);margin-top:12px">
+本文档按<strong style="color:#fff">项目实际运行顺序</strong>组织，从 <code style="color:var(--green)">main.ts</code> 启动 →
+Viewer 创建 → 底图/地形/建筑加载 → GeoJSON 传感器加载 → 各按钮交互响应，形成一条完整链路。
+每个节点给出<strong style="color:#fff">文件位置 + 源码 + 逐行解释 + API 参数表 + 面试延伸</strong>。
+</p>
+
+<!-- ==================== 项目总览 ==================== -->
+<h2 id="overview">一、项目总览</h2>
+<p>基于 <strong>Vue 3 + Cesium.js + Element Plus + Pinia</strong> 的金华市智慧城市基础设施监控平台。城市管理者可以查看传感器点位、绘制区域进行分析、标注关键位置、自动巡检。</p>
+
+<div class="flow-container">
+<div class="flow-row">
+<span class="flow-node">🌍 高德底图</span><span class="flow-arrow">→</span>
+<span class="flow-node">🏗️ 3D 建筑</span><span class="flow-arrow">→</span>
+<span class="flow-node">📍 GeoJSON 传感器</span><span class="flow-arrow">→</span>
+<span class="flow-node">👆 点选查询</span>
+</div>
+<div class="flow-row" style="margin-top:8px">
+<span class="flow-node">📐 区域分析</span><span class="flow-arrow">→</span>
+<span class="flow-node">📍 标牌标注</span><span class="flow-arrow">→</span>
+<span class="flow-node">🗑️ 删除标牌</span><span class="flow-arrow">→</span>
+<span class="flow-node">🚁 巡检飞行</span>
+</div>
+</div>
+
+<h3>文件结构</h3>
+<table>
+<tr><th style="width:35%">文件</th><th>职责</th></tr>
+<tr><td class="mono">src/main.ts</td><td>入口：导入 Cesium CSS、设置 CESIUM_BASE_URL、挂载 Vue/Pinia/ElementPlus</td></tr>
+<tr><td class="mono">src/config.ts</td><td>Cesium Ion Token 配置</td></tr>
+<tr><td class="mono">src/types/index.ts</td><td>TypeScript 类型（SensorPoint、PopupInfo、LayerItem、FlyPathPoint）</td></tr>
+<tr><td class="mono">src/stores/viewerStore.ts</td><td>Pinia 全局状态（弹窗、图层、交互模式、区域分析结果）</td></tr>
+<tr><td class="mono">src/composables/useViewer.ts</td><td>Viewer 创建/销毁、Scene 美化、窗口自适应</td></tr>
+<tr><td class="mono">src/composables/useEventHandler.ts</td><td><strong>核心：</strong>点选、区域分析（多边形+统计）、标牌标注/删除、模式切换</td></tr>
+<tr><td class="mono">src/composables/useFlyPath.ts</td><td>巡检飞行：flyTo 链式调用 + 暂停/继续</td></tr>
+<tr><td class="mono">src/composables/useMassivePoints.ts</td><td>高性能海量点：PointPrimitiveCollection</td></tr>
+<tr><td class="mono">src/composables/useCoordinateTransform.ts</td><td>坐标系转换（WGS84/ECEF/Cartographic/ENU）— 被区域分析调用</td></tr>
+<tr><td class="mono">src/components/CesiumViewer.vue</td><td>地图容器：编排所有子组件和 composable</td></tr>
+<tr><td class="mono">src/components/ToolBar.vue</td><td>工具栏：点选/区域分析/标牌标注/删除标牌 + 清除区域按钮</td></tr>
+<tr><td class="mono">src/components/DrawingTools.vue</td><td>绘制状态栏：显示当前模式 + 完成/取消</td></tr>
+<tr><td class="mono">src/components/InfoPopup.vue</td><td>信息弹窗：点选传感器后显示属性</td></tr>
+<tr><td class="mono">src/components/StatsDashboard.vue</td><td>统计面板：区域分析结果显示（总数/正常/告警）</td></tr>
+<tr><td class="mono">src/components/PatrolControl.vue</td><td>巡检控制：开始/暂停/继续/停止</td></tr>
+<tr><td class="mono">src/components/LayerPanel.vue</td><td>图层面板：显示/隐藏 + 透明度</td></tr>
+<tr><td class="mono">public/data/jinhua_sensors.geojson</td><td>GeoJSON 传感器数据（金华市 80 个窨井盖传感器）</td></tr>
+</table>
+
+<h3>核心设计模式：viewerGetter 闭包</h3>
+<div class="explain"><span class="title">为什么用 getter 函数而不是直接传 Viewer？</span>
+Vue 3 的 <code>setup()</code> 在组件实例化时同步执行，但 <code>initViewer()</code> 在 <code>onMounted</code> 中异步调用。如果直接传 <code>viewer.value</code>，此时还是 <code>null</code>。用 getter 函数做延迟求值（Lazy Evaluation），确保每次调用都能拿到最新的 Viewer 引用。
+</div>
+
+
+<!-- ==================== 主线流程 ==================== -->
+<h2 id="flow-main">二、主线执行流程图</h2>
+<div class="flow-container">
+<div style="font-size:13px;color:var(--muted);margin-bottom:12px">▼ 从浏览器输入 URL 到用户点击按钮看到效果的<strong>完整执行顺序</strong></div>
+<div class="flow-row">
+<span class="flow-label">启动</span>
+<a href="#n0" class="flow-node">节点0 main.ts</a><span class="flow-arrow">→</span>
+<a href="#n1" class="flow-node">节点1 Viewer创建</a>
+</div>
+<div style="margin:4px 0 4px 36px;font-size:12px;color:var(--muted)">┃ 导入 widgets.css → 设置 CESIUM_BASE_URL → 挂载 Vue/Pinia/ElementPlus → CesiumViewer.vue onMounted</div>
+<div class="flow-row" style="margin-top:10px">
+<span class="flow-label">加载</span>
+<a href="#n2" class="flow-node">节点2 高德底图</a><span class="flow-arrow">→</span>
+<a href="#n3" class="flow-node">节点3 地形+建筑</a><span class="flow-arrow">→</span>
+<a href="#n4" class="flow-node">节点4 GeoJSON传感器</a><span class="flow-arrow">→</span>
+<a href="#n5" class="flow-node">节点5 交互就绪</a>
+</div>
+<div style="margin:4px 0 4px 36px;font-size:12px;color:var(--muted)">┃ 高德 UrlTemplateImageryProvider → WorldTerrain → OSM Buildings → GeoJsonDataSource.load → registerGeoJsonEntities → startPickHandler()</div>
+<div style="margin-top:10px;font-size:13px;color:var(--green)">▼ 用户点击按钮触发以下分支</div>
+<div class="flow-branch">
+<div class="flow-row"><a href="#n6" class="flow-node">节点6 点选查询</a><span class="flow-arrow">→</span><span class="flow-node dim">InfoPopup 弹窗</span></div>
+<div class="flow-row"><a href="#n7" class="flow-node">节点7 区域分析</a><span class="flow-arrow">→</span><span class="flow-node dim">多边形绘制+统计+StatsDashboard</span></div>
+<div class="flow-row"><a href="#n8" class="flow-node">节点8 标牌标注</a><span class="flow-arrow">→</span><span class="flow-node dim">Canvas 生成 pin 图标</span></div>
+<div class="flow-row"><a href="#n9" class="flow-node">节点9 删除标牌</a><span class="flow-arrow">→</span><span class="flow-node dim">scene.pick 命中+remove</span></div>
+<div class="flow-row"><a href="#n10" class="flow-node">节点10 巡检飞行</a><span class="flow-arrow">→</span><span class="flow-node dim">camera.flyTo 链式</span></div>
+</div>
+<div style="margin-top:12px;font-size:13px;color:var(--muted)">贯穿始终：<a href="#n11" class="flow-node dim">节点11 坐标转换</a><a href="#n12" class="flow-node dim" style="margin-left:8px">节点12 Pinia Store</a></div>
+</div>
+
+
+<!-- ==================== 节点0 ==================== -->
+<h2 id="n0">节点0：项目启动 — <code class="mono" style="color:var(--green)">src/main.ts</code></h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>浏览器加载网页 → 执行入口 JS → main.ts 是第一段被执行的代码</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/main.ts</span><span>入口文件 — 全文</span></div>
+<pre><span class="cm">// ⚠️ 关键：必须导入 Cesium 的 CSS，否则地图 canvas 没有尺寸样式</span>
+<span class="kw">import</span> <span class="str">'cesium/Build/Cesium/Widgets/widgets.css'</span>;
+
+<span class="kw">import</span> ElementPlus <span class="kw">from</span> <span class="str">'element-plus'</span>;
+<span class="kw">import</span> <span class="str">'element-plus/dist/index.css'</span>;
+<span class="kw">import</span> * <span class="kw">as</span> ElementPlusIconsVue <span class="kw">from</span> <span class="str">'@element-plus/icons-vue'</span>;
+
+<span class="kw">import</span> { createApp } <span class="kw">from</span> <span class="str">'vue'</span>;
+<span class="kw">import</span> { createPinia } <span class="kw">from</span> <span class="str">'pinia'</span>;
+<span class="kw">import</span> App <span class="kw">from</span> <span class="str">'./App.vue'</span>;
+
+<span class="cm">// Cesium 静态资源（Worker、纹理等）的基础路径</span>
+window.CESIUM_BASE_URL = <span class="str">'/Cesium/'</span>;
+
+<span class="kw">const</span> app = <span class="fn">createApp</span>(App);
+<span class="kw">for</span> (<span class="kw">const</span> [key, component] <span class="kw">of</span> Object.<span class="fn">entries</span>(ElementPlusIconsVue)) {
+  app.<span class="fn">component</span>(key, component);
+}
+app.<span class="fn">use</span>(<span class="fn">createPinia</span>());
+app.<span class="fn">use</span>(ElementPlus);
+app.<span class="fn">mount</span>(<span class="str">'#app'</span>);</pre>
+</div>
+
+<div class="explain"><span class="title">逐行解释</span>
+<table>
+<tr><th style="width:8%">行</th><th>解释</th></tr>
+<tr><td class="mono">第2行</td><td><strong>最关键的一行。</strong><code>widgets.css</code> 定义了 Cesium 内部 DOM（.cesium-viewer、.cesium-widget、canvas）的 position:absolute; width:100%; height:100%。不导入则 canvas 塌陷为 ~400×300px——这就是"地图非常小"的根本原因。</td></tr>
+<tr><td class="mono">第4-6行</td><td>Element Plus UI 组件库 + 全部图标全局注册。模板中直接写 <code>&lt;el-icon&gt;&lt;Search /&gt;&lt;/el-icon&gt;</code></td></tr>
+<tr><td class="mono">第14行</td><td><strong>CESIUM_BASE_URL：</strong>Cesium 运行时需要加载 Web Worker 和纹理资源。这个全局变量告诉 Cesium 从哪里找。<strong>尾部斜杠不能省略。</strong></td></tr>
+<tr><td class="mono">第18-19行</td><td>遍历注册所有 Element Plus 图标组件（全局可用）。</td></tr>
+<tr><td class="mono">第21-22行</td><td>注册 Pinia 状态管理 + Element Plus UI 库。</td></tr>
+<tr><td class="mono">第23行</td><td>挂载到 <code>index.html</code> 的 <code>&lt;div id="app"&gt;</code></td></tr>
+</table>
+</div>
+
+<div class="extend"><div class="title">延伸：CESIUM_BASE_URL 的底层机制</div>
+<p>Cesium 使用 <code>buildModuleUrl()</code> 解析静态资源路径。需要加载的资源包括：</p>
+<ul style="margin-left:18px">
+<li><strong>Web Workers：</strong><code>Workers/cesiumWorkerBootstrapper.js</code> — 在后台线程执行几何计算</li>
+<li><strong>纹理资源：</strong>天空盒、NASA 星图、月亮纹理</li>
+</ul>
+<p>URL 拼错会报 <code>Failed to load resource: 404</code> 且地球无法渲染。</p>
+</div>
+
+
+<!-- ==================== 节点1 ==================== -->
+<h2 id="n1">节点1：Viewer 创建 — <code class="mono" style="color:var(--green)">src/composables/useViewer.ts</code></h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 当前在主线中的位置：</strong>CesiumViewer.vue 的 onMounted 触发 → initViewer() 执行</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useViewer.ts</span><span>initViewer 函数</span></div>
+<pre><span class="kw">function</span> <span class="fn">initViewer</span>() {
+  Cesium.Ion.defaultAccessToken = CESIUM_ION_TOKEN;            <span class="cm">// ①</span>
+  <span class="kw">const</span> container = document.<span class="fn">getElementById</span>(containerId);    <span class="cm">// ②</span>
+
+  viewerInstance = <span class="kw">new</span> Cesium.<span class="ty">Viewer</span>(container, {              <span class="cm">// ③</span>
+    animation: <span class="kw">false</span>, timeline: <span class="kw">false</span>, baseLayerPicker: <span class="kw">false</span>,
+    fullscreenButton: <span class="kw">false</span>, geocoder: <span class="kw">false</span>, homeButton: <span class="kw">false</span>,
+    infoBox: <span class="kw">false</span>, sceneModePicker: <span class="kw">false</span>, selectionIndicator: <span class="kw">false</span>,
+    navigationHelpButton: <span class="kw">false</span>,
+    requestRenderMode: <span class="kw">true</span>, maximumRenderTimeChange: <span class="kw">Infinity</span>,
+  });
+
+  <span class="cm">// ④ 隐藏版权 + 美化 Scene</span>
+  (viewerInstance.cesiumWidget.creditContainer <span class="kw">as</span> HTMLElement).style.display = <span class="str">'none'</span>;
+  <span class="kw">const</span> scene = viewerInstance.scene;
+  scene.globe.enableLighting = <span class="kw">false</span>;
+  scene.globe.showGroundAtmosphere = <span class="kw">false</span>;
+  scene.fog.enabled = <span class="kw">false</span>;
+  scene.skyAtmosphere!.show = <span class="kw">false</span>;
+  scene.sun!.show = <span class="kw">false</span>;
+
+  <span class="cm">// ⑤ 初始视角：金华市</span>
+  viewerInstance.camera.<span class="fn">setView</span>({
+    destination: Cesium.Cartesian3.<span class="fn">fromDegrees</span>(<span class="nu">119.6518</span>, <span class="nu">29.0833</span>, <span class="nu">5000</span>),
+    orientation: { heading: <span class="nu">0</span>, pitch: -Cesium.Math.PI_OVER_FOUR }
+  });
+
+  <span class="cm">// ⑥ 窗口自适应</span>
+  resizeListener = () =&gt; { viewerInstance?.<span class="fn">resize</span>(); };
+  window.<span class="fn">addEventListener</span>(<span class="str">'resize'</span>, resizeListener);
+}</pre>
+</div>
+
+<div class="explain"><span class="title">逐段解释</span>
+<table>
+<tr><th style="width:5%">步</th><th>解释</th></tr>
+<tr><td>①</td><td><code>Cesium.Ion.defaultAccessToken</code> — 全局认证令牌。<a href="https://ion.cesium.com/">ion.cesium.com</a> 免费注册。World Terrain 地形、OSM Buildings 等需要有效 token。</td></tr>
+<tr><td>③</td><td><code>new Cesium.Viewer(container, options)</code> — 核心构造函数。关闭全部默认 UI 控件以获得干净界面。<code>requestRenderMode: true</code> 开启按需渲染（静止时不消耗 GPU），<code>maximumRenderTimeChange: Infinity</code> 不限制帧间隔。</td></tr>
+<tr><td>④</td><td>隐藏 creditContainer（版权信息）；关闭日照、大气散射、雾效、天空盒——数据可视化平台不需要这些自然效果。</td></tr>
+<tr><td>⑤</td><td><code>camera.setView()</code> — 瞬间跳转（无动画）。destination: 金华上空5000米；pitch: -π/4 = -45° 俯瞰。</td></tr>
+<tr><td>⑥</td><td><code>viewer.resize()</code> — 窗口缩放后必须调用，否则 Canvas 尺寸不更新出现黑边。</td></tr>
+</table>
+</div>
+
+<h3>Viewer 构造函数全部参数</h3>
+<table>
+<tr><th style="width:22%">参数</th><th style="width:10%">默认</th><th>说明</th></tr>
+<tr><td class="mono">animation</td><td>true</td><td>底部动画回放控件（CZML 时间序列用）</td></tr>
+<tr><td class="mono">timeline</td><td>true</td><td>底部时间轴</td></tr>
+<tr><td class="mono">baseLayerPicker</td><td>true</td><td>底图选择器（Bing Maps/影像/地形切换）</td></tr>
+<tr><td class="mono">geocoder</td><td>true</td><td>地名搜索框</td></tr>
+<tr><td class="mono">infoBox</td><td>true</td><td>点击实体后的默认信息框</td></tr>
+<tr><td class="mono">selectionIndicator</td><td>true</td><td>选中实体后的绿色闪烁指示器</td></tr>
+<tr><td class="mono">requestRenderMode</td><td>false</td><td><strong>重要：</strong>true 时只在需要时重绘（相机移动、实体变化），空闲时不渲染</td></tr>
+<tr><td class="mono">maximumRenderTimeChange</td><td>0.0</td><td>配合 requestRenderMode。Infinity = 不限制帧间隔</td></tr>
+<tr><td class="mono">msaaSamples</td><td>1</td><td>多重采样抗锯齿（1/2/4/8）</td></tr>
+</table>
+
+<div class="extend"><div class="title">延伸：Viewer vs CesiumWidget</div>
+<ul style="margin-left:18px">
+<li><strong><code>Cesium.Viewer</code></strong>：全功能封装（UI 控件 + Entity API + DataSource API），适合快速开发</li>
+<li><strong><code>Cesium.CesiumWidget</code></strong>：纯 Canvas 渲染，无 UI 控件，更轻量，适合深度自定义 UI 的项目</li>
+</ul>
+</div>
+
+
+<!-- ==================== 节点2 ==================== -->
+<h2 id="n2">节点2：底图加载 — ImageryLayer 系统</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 当前在主线中的位置：</strong>Viewer 已创建 → 移除默认 Bing Maps → 添加高德底图</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/components/CesiumViewer.vue</span><span>onMounted — 底图加载</span></div>
+<pre><span class="kw">const</span> baseLayer = viewer.imageryLayers.<span class="fn">get</span>(<span class="nu">0</span>);
+<span class="kw">if</span> (baseLayer) viewer.imageryLayers.<span class="fn">remove</span>(baseLayer);
+
+viewer.imageryLayers.<span class="fn">addImageryProvider</span>(
+  <span class="kw">new</span> Cesium.<span class="ty">UrlTemplateImageryProvider</span>({
+    url: <span class="str">'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}'</span>,
+    subdomains: [<span class="str">'1'</span>, <span class="str">'2'</span>, <span class="str">'3'</span>, <span class="str">'4'</span>],
+    maximumLevel: <span class="nu">18</span>,
+  })
+);</pre>
+</div>
+
+<div class="explain"><span class="title">逐行解释</span>
+<ul style="margin-left:18px">
+<li><strong><code>viewer.imageryLayers</code></strong> — <code>ImageryLayerCollection</code> 实例，管理地球上所有影像图层。索引 0 是最底层。</li>
+<li><strong><code>.get(0).remove()</code></strong> — 移除默认 Bing Maps（需要 Ion token）</li>
+<li><strong><code>UrlTemplateImageryProvider</code></strong> — <strong>最灵活的底图接口。</strong>任何符合 <code>{z}/{x}/{y}</code> 瓦片编号标准的服务都可以接入。高德地图使用 Web Mercator 投影，国内加载速度极快。</li>
+<li><strong><code>subdomains</code></strong> — <code>{s}</code> 占位符会被替换为 1-4，浏览器可并行从 4 个子域名加载瓦片，突破单域名 6 并发限制。</li>
+</ul>
+</div>
+
+<div class="extend"><div class="title">延伸：Cesium 支持的全部 ImageryProvider</div>
+<table>
+<tr><th>Provider 类</th><th>用途</th><th>需要 Key？</th></tr>
+<tr><td class="mono">UrlTemplateImageryProvider</td><td><strong>万能模板：</strong>天地图、高德、Google 等任何 {z}/{x}/{y} 服务</td><td>看服务商</td></tr>
+<tr><td class="mono">OpenStreetMapImageryProvider</td><td>OpenStreetMap 开源街道地图</td><td>❌ 免费</td></tr>
+<tr><td class="mono">WebMapServiceImageryProvider (WMS)</td><td>OGC WMS 标准（每次请求按 bbox 裁剪）</td><td>看服务商</td></tr>
+<tr><td class="mono">WebMapTileServiceImageryProvider (WMTS)</td><td>OGC WMTS 预切瓦片</td><td>看服务商</td></tr>
+<tr><td class="mono">BingMapsImageryProvider</td><td>微软 Bing Maps（卫星/道路）</td><td>✅ Bing Key</td></tr>
+<tr><td class="mono">ArcGisMapServiceImageryProvider</td><td>Esri ArcGIS 地图服务</td><td>看服务商</td></tr>
+<tr><td class="mono">SingleTileImageryProvider</td><td>单张图片（小范围平面图）</td><td>❌</td></tr>
+<tr><td class="mono">GridImageryProvider</td><td>调试用：显示瓦片网格</td><td>❌</td></tr>
+</table>
+<p style="margin-top:10px"><strong>图层管理方法：</strong><code>addImageryProvider</code>（添加）、<code>remove</code>（移除）、<code>lower</code>/<code>raise</code>（调整层级）、<code>alpha</code>/<code>brightness</code>/<code>contrast</code>（调整样式）</p>
+</div>
+
+
+<!-- ==================== 节点3 ==================== -->
+<h2 id="n3">节点3：地形与 3D 建筑 — 3D Tiles</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 当前在主线中的位置：</strong>底图加载完毕 → 异步加载地形 → 异步加载 3D 建筑</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/components/CesiumViewer.vue</span><span>地形 + 3D 建筑加载</span></div>
+<pre><span class="cm">// 地形（失败降级为平面椭球体）</span>
+<span class="kw">try</span> {
+  viewer.terrainProvider = <span class="kw">await</span> Cesium.<span class="fn">createWorldTerrainAsync</span>({
+    requestVertexNormals: <span class="kw">true</span>,  <span class="cm">// 法线数据 → 立体光照</span>
+  });
+} <span class="kw">catch</span> { <span class="cm">/* 降级 */</span> }
+
+<span class="cm">// 3D 建筑：免费 OSM Buildings</span>
+<span class="kw">const</span> osmBuildings = <span class="kw">await</span> Cesium.<span class="fn">createOsmBuildingsAsync</span>({
+  enableShowOutline: <span class="kw">false</span>,
+});
+viewer.scene.primitives.<span class="fn">add</span>(osmBuildings);  <span class="cm">// ⚠️ 3D Tiles 用 scene.primitives.add，不是 entities.add</span></pre>
+</div>
+
+<div class="explain"><span class="title">关键概念</span>
+<ul style="margin-left:18px">
+<li><strong><code>viewer.terrainProvider</code></strong>：默认是 <code>EllipsoidTerrainProvider</code>（完美椭球体）。替换为 <code>createWorldTerrainAsync()</code> 后获得真实海拔（卫星 DEM，精度约 30m）。<code>requestVertexNormals: true</code> 使地形响应光照。</li>
+<li><strong><code>createOsmBuildingsAsync()</code></strong>：Cesium 1.87+ 免费全球 3D 建筑（数据来自 OpenStreetMap）。返回 <code>Cesium3DTileset</code>。添加到 <code>scene.primitives</code>（不是 viewer.entities）。</li>
+</ul>
+</div>
+
+<div class="extend"><div class="title">延伸：3D Tiles 底层机制 — b3dm / HLOD</div>
+<p>3D Tiles 是 Cesium 制定的 OGC 国际标准，用于流式传输海量异构 3D 数据。</p>
+<ul style="margin-left:18px">
+<li><strong>tileset.json</strong>：数据集入口，含 boundingVolume（包围盒）、geometricError（几何误差）、tile 树</li>
+<li><strong>b3dm</strong>（Batched 3D Model）：批量 glTF 模型（建筑、路灯）</li>
+<li><strong>i3dm</strong>（Instanced 3D Model）：一个模型 + N 个位置矩阵</li>
+<li><strong>pnts</strong>：点云</li>
+<li><strong>HLOD</strong>：Cesium 每帧判断 tile 投影到屏幕的像素误差 vs geometricError。误差超阈值 → 加载更精细的子 tile；离开视口 → 卸载释放显存</li>
+</ul>
+<p><strong>面试常考：</strong>geometricError 越大，tile 越早被替换。调小它获得更精细模型，但更多 tile 加载 → GPU 内存压力增大。</p>
+</div>
+
+
+<!-- ==================== 节点4 ==================== -->
+<h2 id="n4">节点4：GeoJSON 传感器加载 — Entity + Primitive 双轨架构</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 当前在主线中的位置：</strong>建筑加载完毕 → GeoJsonDataSource.load 加载 GeoJSON → registerGeoJsonEntities 提取给交互系统 → PointPrimitiveCollection 高性能渲染</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/components/CesiumViewer.vue</span><span>GeoJSON 加载 → Entity 渲染+交互 + Primitive 高性能渲染</span></div>
+<pre><span class="cm">// ① GeoJsonDataSource.load — 返回 Promise&lt;GeoJsonDataSource&gt;</span>
+<span class="kw">const</span> dataSource = <span class="kw">await</span> Cesium.GeoJsonDataSource.<span class="fn">load</span>(
+  <span class="str">'/data/jinhua_sensors.geojson'</span>,
+  { stroke: Cesium.Color.YELLOW, fill: Cesium.Color.RED.<span class="fn">withAlpha</span>(<span class="nu">0.3</span>), markerSize: <span class="nu">12</span> }
+);
+viewer.dataSources.<span class="fn">add</span>(dataSource);
+
+<span class="cm">// ② 提取 Entity 引用 → 交互系统（点选 + 区域分析）</span>
+<span class="fn">registerGeoJsonEntities</span>(dataSource);
+
+<span class="cm">// ③ PointPrimitiveCollection → GPU 高效渲染</span>
+<span class="fn">createMassivePoints</span>(points);</pre>
+</div>
+
+<h3>registerGeoJsonEntities 实现</h3>
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第105-125行</span></div>
+<pre><span class="kw">function</span> <span class="fn">registerGeoJsonEntities</span>(dataSource: Cesium.GeoJsonDataSource) {
+  dataSource.entities.values.<span class="fn">forEach</span>((entity: Cesium.Entity) =&gt; {
+    sensorEntities.<span class="fn">push</span>(entity);                     <span class="cm">// 存引用 → scene.pick 拾取</span>
+    <span class="kw">const</span> props = entity.properties?.<span class="fn">getValue</span>();     <span class="cm">// 读取 GeoJSON properties</span>
+    <span class="kw">const</span> pos = entity.position?.<span class="fn">getValue</span>(Cesium.JulianDate.<span class="fn">now</span>());
+    <span class="kw">if</span> (pos) {
+      <span class="kw">const</span> carto = Cesium.Cartographic.<span class="fn">fromCartesian</span>(pos);
+      points.<span class="fn">push</span>({
+        longitude: Cesium.Math.<span class="fn">toDegrees</span>(carto.longitude),
+        latitude: Cesium.Math.<span class="fn">toDegrees</span>(carto.latitude),
+        <span class="cm">// ... 从 GeoJSON properties 中提取 名称/地址/状态</span>
+      });
+    }
+  });
+  sensorPoints = points;  <span class="cm">// 存入 lon/lat 数组 → 区域分析点-in-多边形</span>
+}</pre>
+</div>
+
+<div class="explain"><span class="title">GeoJsonDataSource.load 参数</span>
+<table>
+<tr><th style="width:18%">参数</th><th style="width:12%">类型</th><th>说明</th></tr>
+<tr><td class="mono">data</td><td>String | Object</td><td>GeoJSON 的 URL 字符串 或 已解析的 JS 对象</td></tr>
+<tr><td class="mono">options.stroke</td><td>Color</td><td>线要素默认颜色</td></tr>
+<tr><td class="mono">options.fill</td><td>Color</td><td>面要素默认填充色</td></tr>
+<tr><td class="mono">options.markerSize</td><td>Number</td><td>点要素默认图标像素大小</td></tr>
+<tr><td class="mono">options.markerColor</td><td>Color</td><td>点要素默认颜色</td></tr>
+<tr><td class="mono">options.clampToGround</td><td>Boolean</td><td>是否贴地</td></tr>
+</table>
+</div>
+
+<div class="explain warn"><span class="title">关键概念：Entity API vs Primitive API（面试高频）</span>
+<table>
+<tr><th style="width:12%">维度</th><th style="width:42%">Entity API</th><th style="width:42%">Primitive API</th></tr>
+<tr><td><strong>定位</strong></td><td>高层封装，语义化属性（position、point、billboard）</td><td>底层接口，直接操作 GPU Buffer</td></tr>
+<tr><td><strong>渲染方式</strong></td><td>✅ 通过 <code>viewer.dataSources.add()</code> 或 <code>viewer.entities.add()</code> 自动渲染</td><td>✅ 通过 <code>scene.primitives.add()</code> 渲染</td></tr>
+<tr><td><strong>拾取</strong></td><td>✅ scene.pick() 内置支持，命中返回 Entity 引用 + properties</td><td>❌ 默认不可拾取（点不在 GPU 拾取查询范围内）</td></tr>
+<tr><td><strong>自定义属性</strong></td><td>✅ properties 字段可存任意业务数据（名称、地址、状态）</td><td>❌ 无属性系统，需外部维护 id→数据 的映射表</td></tr>
+<tr><td><strong>5000 点性能</strong></td><td>每个 Entity 独立 Draw Call，可接受</td><td>所有点合并为一次 GPU Draw Call，极致高效</td></tr>
+<tr><td><strong>使用场景</strong></td><td><strong>交互层：</strong>点选查询、区域分析计数、属性弹窗</td><td><strong>视觉层：</strong>海量点可视化（点云、轨迹、热力）</td></tr>
+</table>
+<p style="margin-top:8px"><strong>本项目的双轨策略（核心理解）：</strong></p>
+<ul style="margin-left:18px">
+<li><strong>Entity 层</strong>（GeoJsonDataSource → <code>viewer.dataSources.add()</code>）：<strong>被 Cesium 渲染到屏幕上</strong>，但它的核心价值不是渲染性能，而是<strong>交互能力</strong>——<code>scene.pick()</code> 能命中 Entity 并读取其 <code>properties</code>（名称/地址/状态），这些数据驱动 InfoPopup 弹窗和区域分析的传感器计数。</li>
+<li><strong>Primitive 层</strong>（PointPrimitiveCollection → <code>scene.primitives.add()</code>）：同样渲染到屏幕上，但走的是 GPU 批量管线——所有 80 个点合并为一次 Draw Call。它<strong>不参与拾取</strong>，纯粹作为视觉增强层，确保海量点位也能流畅显示。</li>
+<li><strong>两层叠加</strong>：用户看到的是两层渲染效果的叠加。Entity 层提供数据承载和交互入口，Primitive 层提供性能保障。这就是为什么 <code>registerGeoJsonEntities</code> 遍历 DataSource 提取 Entity 引用存入 <code>sensorEntities[]</code>/<code>sensorPoints[]</code>——这些数组是后续所有交互操作的数据源。</li>
+</ul>
+</div>
+
+<div class="extend"><div class="title">延伸：GeoJsonDataSource.load 内部做了什么？</div>
+<ol style="margin-left:18px">
+<li>发起 HTTP 请求获取原始 GeoJSON 文本（或接收 JS 对象）</li>
+<li>解析 JSON，遍历每个 Feature</li>
+<li>根据 geometry.type（Point/LineString/Polygon）创建对应 Cesium Entity</li>
+<li>将 Feature.properties 映射到 Entity.properties</li>
+<li>应用 options 中的样式（stroke/fill/markerSize）</li>
+<li>返回 GeoJsonDataSource 实例（内部持有 EntityCollection）</li>
+</ol>
+</div>
+
+
+<!-- ==================== 节点5 ==================== -->
+<h2 id="n5">节点5：交互总控 — ScreenSpaceEventHandler</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 当前在主线中的位置：</strong>数据全部加载完毕 → onMounted 最后调用 startPickHandler() → 系统进入交互就绪</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第32-48行 — Handler 管理+模式切换</span></div>
+<pre><span class="cm">// 全局唯一的 handler 实例（所有模式共享）</span>
+<span class="kw">let</span> handler: Cesium.ScreenSpaceEventHandler | <span class="kw">null</span> = <span class="kw">null</span>;
+
+<span class="kw">function</span> <span class="fn">ensureHandler</span>() {
+  <span class="kw">if</span> (!handler) handler = <span class="kw">new</span> Cesium.<span class="ty">ScreenSpaceEventHandler</span>(viewer.scene.canvas);
+  <span class="kw">return</span> handler;
+}
+
+<span class="kw">function</span> <span class="fn">removeAllActions</span>() {  <span class="cm">// 模式切换前清空所有事件</span>
+  handler.<span class="fn">removeInputAction</span>(Cesium.ScreenSpaceEventType.LEFT_CLICK);
+  handler.<span class="fn">removeInputAction</span>(Cesium.ScreenSpaceEventType.RIGHT_CLICK);
+  <span class="cm">// ... LEFT_DOWN, LEFT_UP, MOUSE_MOVE</span>
+}</pre>
+</div>
+
+<div class="explain"><span class="title">设计要点</span>
+<ul style="margin-left:18px">
+<li><strong>单一 Handler：</strong>整个应用只创建一个 ScreenSpaceEventHandler，所有模式共享。避免多 handler 互相覆盖。</li>
+<li><strong>模式切换 = 清空+重绑：</strong>每次切换都先 removeAllActions() 再 setInputAction()——这是 Cesium 交互的标准模式。</li>
+<li><strong>构造参数</strong>是 <code>viewer.scene.canvas</code>（HTML Canvas），因为屏幕事件的坐标系是 Canvas 像素坐标系。</li>
+</ul>
+</div>
+
+<h3>完整事件类型表</h3>
+<table>
+<tr><th style="width:30%">事件常量</th><th>触发时机</th><th>事件携带</th></tr>
+<tr><td class="mono">LEFT_CLICK / LEFT_DOWN / LEFT_UP</td><td>左键 单击/按下/释放</td><td>position (Cartesian2 像素)</td></tr>
+<tr><td class="mono">RIGHT_CLICK / RIGHT_DOWN / RIGHT_UP</td><td>右键 单击/按下/释放</td><td>position</td></tr>
+<tr><td class="mono">MIDDLE_CLICK / MIDDLE_DOWN / MIDDLE_UP</td><td>中键</td><td>position</td></tr>
+<tr><td class="mono">MOUSE_MOVE</td><td>鼠标移动</td><td>startPosition + endPosition</td></tr>
+<tr><td class="mono">WHEEL</td><td>滚轮</td><td>delta（滚动量）</td></tr>
+<tr><td class="mono">PINCH_START / PINCH_MOVE / PINCH_END</td><td>触摸双指手势</td><td>position1, position2</td></tr>
+</table>
+
+<div class="extend"><div class="title">延伸：屏幕空间 vs 世界空间</div>
+<p>所有事件位置 (<code>event.position</code>) 是 <code>Cartesian2</code>，单位<strong>像素</strong>，原点在 Canvas 左上角，x 右 y 下。后续的 <code>scene.pick()</code>、<code>scene.pickPosition()</code>、<code>SceneTransforms</code> 都以这个屏幕坐标为桥梁，连接到 3D 世界空间。</p>
+</div>
+
+
+<!-- ==================== 节点6 ==================== -->
+<h2 id="n6">节点6：点选查询 — Scene.pick 射线拾取</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>点击 ToolBar"点选查询"按钮 → startPickHandler() → 用户点击传感器 → scene.pick → InfoPopup 弹窗</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第129-160行</span></div>
+<pre><span class="kw">function</span> <span class="fn">startPickHandler</span>() {
+  <span class="fn">removeAllActions</span>();
+  <span class="fn">resetCursor</span>();
+  store.<span class="fn">setDrawingMode</span>(<span class="str">'pick'</span>);  <span class="cm">// ToolBar 按钮高亮</span>
+
+  h.<span class="fn">setInputAction</span>((click) =&gt; {
+    <span class="kw">const</span> picked = viewer.scene.<span class="fn">pick</span>(click.position);  <span class="cm">// ① GPU 射线拾取</span>
+    <span class="kw">if</span> (Cesium.<span class="fn">defined</span>(picked)) {
+      <span class="kw">if</span> (picked.id <span class="kw">instanceof</span> Cesium.Entity &amp;&amp; picked.id.properties) {
+        <span class="kw">const</span> props = picked.id.properties.<span class="fn">getValue</span>();      <span class="cm">// ② 读取属性</span>
+        <span class="kw">const</span> attrs = Object.<span class="fn">entries</span>(props).<span class="fn">map</span>(([k,v]) =&gt; ({ key: k, value: v }));
+        store.<span class="fn">showPopup</span>({                                     <span class="cm">// ③ 写入 Store</span>
+          screenX: click.position.x, screenY: click.position.y,
+          data: { name: picked.id.id, type: <span class="str">'传感器'</span>, attributes: attrs }
+        });
+      }
+    } <span class="kw">else</span> { store.<span class="fn">hidePopup</span>(); }                          <span class="cm">// ④ 点空白关闭</span>
+  }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+}</pre>
+</div>
+
+<div class="explain"><span class="title">scene.pick() 的 GPU 光线投射原理</span>
+<ol style="margin-left:18px">
+<li>从相机位置出发，沿屏幕坐标 (x,y) 方向生成射线</li>
+<li>用场景中所有 Draw Command 的包围盒做快速剔除</li>
+<li>对通过包围盒测试的对象，GPU 上执行逐三角形精确光线相交</li>
+<li>返回最近命中点的对象引用</li>
+</ol>
+</div>
+
+<div class="extend"><div class="title">延伸：pick vs pickPosition vs drillPick</div>
+<table>
+<tr><th>方法</th><th>用途</th><th>返回值</th></tr>
+<tr><td class="mono">pick(windowPosition)</td><td>拾取最近的对象</td><td>{ id, primitive } 或 undefined</td></tr>
+<tr><td class="mono">pickPosition(windowPosition)</td><td>获取地球表面 3D 坐标</td><td>Cartesian3 或 undefined（点到了天空）</td></tr>
+<tr><td class="mono">drillPick(windowPosition, limit?)</td><td>穿透拾取所有对象</td><td>对象数组（从近到远）</td></tr>
+</table>
+<p>本项目：点选用 <code>pick()</code>（最近一个传感器），绘制用 <code>pickPosition()</code>（地球表面的 3D 坐标）。</p>
+</div>
+
+
+<!-- ==================== 节点7 ==================== -->
+<h2 id="n7">节点7：区域分析 — 多边形绘制 + 点在多边形统计</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>点击"区域分析"按钮 → 光标变十字 → 左键添加多边形顶点（实时预览）→ 右键完成 → 射线投射法统计内部传感器 → StatsDashboard 显示结果 → ToolBar 出现"清除区域"按钮</div>
+
+<h3>完整数据流</h3>
+<div class="flow-container">
+<div class="flow-row"><span class="flow-node">点击按钮</span><span class="flow-arrow">→</span><span class="flow-node">startAreaQuery</span><span class="flow-arrow">→</span><span class="flow-node">左键 addDrawingPoint</span><span class="flow-arrow">→</span><span class="flow-node">updatePreview</span></div>
+<div class="flow-row" style="margin-top:6px"><span class="flow-node">右键 finishAreaQuery</span><span class="flow-arrow">→</span><span class="flow-node">创建多边形 Entity</span><span class="flow-arrow">→</span><span class="flow-node">ECEF→WGS84 坐标转换</span><span class="flow-arrow">→</span><span class="flow-node">射线投射 点-in-多边形</span><span class="flow-arrow">→</span><span class="flow-node">StatsDashboard 显示统计</span></div>
+</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第164-233行 — 区域分析核心</span></div>
+<pre><span class="kw">function</span> <span class="fn">startAreaQuery</span>() {
+  store.<span class="fn">setDrawingMode</span>(<span class="str">'areaQuery'</span>);
+  store.<span class="fn">setAreaQueryResult</span>(<span class="kw">null</span>);               <span class="cm">// 清除上次结果</span>
+  viewer.scene.canvas.style.cursor = <span class="str">'crosshair'</span>;  <span class="cm">// 十字光标</span>
+  h.<span class="fn">setInputAction</span>(addDrawingPoint, LEFT_CLICK);   <span class="cm">// 左键：添加顶点</span>
+  h.<span class="fn">setInputAction</span>(finishAreaQuery, RIGHT_CLICK);  <span class="cm">// 右键：完成分析</span>
+}
+
+<span class="kw">function</span> <span class="fn">finishAreaQuery</span>() {
+  <span class="kw">if</span> (drawingPositions.length &gt;= <span class="nu">3</span>) {
+    <span class="cm">// ① 创建蓝色多边形 Entity</span>
+    viewer.entities.<span class="fn">add</span>({ polygon: { hierarchy: <span class="kw">new</span> Cesium.<span class="ty">PolygonHierarchy</span>([...drawingPositions]), ... } });
+    <span class="cm">// ② Cartesian3 (ECEF) → WGS84 (lon/lat)  ← useCoordinateTransform 集成点</span>
+    <span class="kw">const</span> polygonLonLats = drawingPositions.<span class="fn">map</span>(pos =&gt; cartesianToWgs84(pos));
+    <span class="cm">// ③ 遍历所有传感器 → 射线投射法判定</span>
+    <span class="kw">for</span> (<span class="kw">const</span> sensor <span class="kw">of</span> sensorPoints) {
+      <span class="kw">if</span> (<span class="fn">isPointInPolygon</span>(sensor.lon, sensor.lat, polygonLonLats)) { total++; ... }
+    }
+    <span class="cm">// ④ 写入 Store → StatsDashboard 响应式渲染</span>
+    store.<span class="fn">setAreaQueryResult</span>({ total, normal, alert });
+  }
+  <span class="fn">startPickHandler</span>();  <span class="cm">// 回到点选模式</span>
+}</pre>
+</div>
+
+<h3>点在多边形判定（射线投射法）</h3>
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第82-100行</span></div>
+<pre><span class="kw">function</span> <span class="fn">isPointInPolygon</span>(lon, lat, polygon): boolean {
+  <span class="kw">let</span> inside = <span class="kw">false</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>, j = polygon.length - <span class="nu">1</span>; i &lt; polygon.length; j = i++) {
+    <span class="kw">const</span> xi = polygon[i]!.lon, yi = polygon[i]!.lat;
+    <span class="kw">const</span> xj = polygon[j]!.lon, yj = polygon[j]!.lat;
+    <span class="kw">if</span> ((yi &gt; lat) !== (yj &gt; lat)) {
+      <span class="kw">const</span> intersectX = xi + ((lat - yi) * (xj - xi)) / (yj - yi);
+      <span class="kw">if</span> (lon &lt; intersectX) inside = !inside;  <span class="cm">// 翻转奇偶性</span>
+    }
+  }
+  <span class="kw">return</span> inside;  <span class="cm">// 奇数=内部，偶数=外部</span>
+}</pre>
+</div>
+
+<div class="explain"><span class="title">原理</span>从点向右发出一条水平射线，统计与多边形各边的交点。奇数个交点 = 点在内部，偶数 = 外部。适用于本项目的小范围多边形（金华市区 ~3km，可视为平面）。</div>
+
+<h3>PolygonHierarchy — 多边形孔洞</h3>
+<div class="code-block"><pre><span class="kw">new</span> Cesium.<span class="ty">PolygonHierarchy</span>(outerRing, [
+  <span class="kw">new</span> Cesium.<span class="ty">PolygonHierarchy</span>(hole1),  <span class="cm">// 孔洞 1</span>
+  <span class="kw">new</span> Cesium.<span class="ty">PolygonHierarchy</span>(hole2),  <span class="cm">// 孔洞 2</span>
+])</pre></div>
+
+<h3>PolygonGraphics 参数全解</h3>
+<table>
+<tr><th style="width:18%">参数</th><th style="width:12%">类型</th><th>说明</th></tr>
+<tr><td class="mono">hierarchy</td><td>PolygonHierarchy</td><td><strong>必填。</strong>多边形轮廓（含可选孔洞）</td></tr>
+<tr><td class="mono">material</td><td>Color | MaterialProperty</td><td>填充色/材质</td></tr>
+<tr><td class="mono">outline / outlineColor / outlineWidth</td><td>Boolean / Color / Number</td><td>轮廓线</td></tr>
+<tr><td class="mono">extrudedHeight</td><td>Number</td><td>拉伸高度（米）→ 3D 棱柱</td></tr>
+<tr><td class="mono">height</td><td>Number</td><td>多边形底部高度</td></tr>
+<tr><td class="mono">perPositionHeight</td><td>Boolean</td><td>每顶点单独高度</td></tr>
+</table>
+
+<div class="interview"><div class="title">面试追问：为什么用射线投射法而不是 Cesium 内置方法？</div>
+<p>Cesium 没有内置的 GIS 空间分析函数（如点在多边形判定）。它提供的是渲染和交互 API。空间分析需要开发者自己实现。本项目将多边形顶点从 ECEF 转为 WGS84 经纬度，然后用标准 ray-casting 算法在经纬度空间做判定。这个"坐标转换 + 纯算法"的组合是 WebGIS 开发的核心技能。</p>
+</div>
+
+
+<!-- ==================== 节点8 ==================== -->
+<h2 id="n8">节点8：标牌标注 — BillboardGraphics + Canvas 动态图标</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>点击"标牌标注"按钮 → activateDrawing('billboard') → 左键放置红色 pin 图标</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第279-330行</span></div>
+<pre><span class="kw">function</span> <span class="fn">placeBillboard</span>(click) {
+  <span class="kw">const</span> cartesian = viewer.scene.<span class="fn">pickPosition</span>(click.position);  <span class="cm">// ① 地球表面坐标</span>
+  viewer.entities.<span class="fn">add</span>({
+    position: cartesian,
+    billboard: {
+      image: <span class="fn">createPinCanvas</span>(),                 <span class="cm">// ② Canvas → DataURL</span>
+      verticalOrigin: Cesium.VerticalOrigin.BOTTOM, <span class="cm">// 底部贴地（图钉效果）</span>
+      scale: <span class="nu">1.2</span>,
+    },
+  });
+}
+
+<span class="cm">// Canvas 动态绘制红色 Pin 图标（圆形+高光+尖角）</span>
+<span class="kw">function</span> <span class="fn">createPinCanvas</span>(): string {
+  <span class="kw">const</span> canvas = document.<span class="fn">createElement</span>(<span class="str">'canvas'</span>);
+  <span class="cm">// ctx.arc(...) 画圆形 + 高光 + 三角形尖角</span>
+  <span class="kw">return</span> canvas.<span class="fn">toDataURL</span>();  <span class="cm">// → Base64 PNG</span>
+}</pre>
+</div>
+
+<div class="explain"><span class="title">BillboardGraphics 参数全解</span>
+<table>
+<tr><th style="width:18%">参数</th><th style="width:12%">类型</th><th>说明</th></tr>
+<tr><td class="mono">image</td><td>String</td><td><strong>必填。</strong>图标 URL 或 Base64 DataURL</td></tr>
+<tr><td class="mono">verticalOrigin</td><td>VerticalOrigin</td><td>BOTTOM = 底部贴地（图钉）、CENTER = 居中、TOP = 顶部贴地</td></tr>
+<tr><td class="mono">horizontalOrigin</td><td>HorizontalOrigin</td><td>CENTER/LEFT/RIGHT</td></tr>
+<tr><td class="mono">scale</td><td>Number</td><td>缩放系数</td></tr>
+<tr><td class="mono">scaleByDistance</td><td>NearFarScalar</td><td>根据相机距离缩放</td></tr>
+<tr><td class="mono">pixelOffset</td><td>Cartesian2</td><td>像素偏移微调</td></tr>
+<tr><td class="mono">eyeOffset</td><td>Cartesian3</td><td>相机空间偏移</td></tr>
+<tr><td class="mono">heightReference</td><td>HeightReference</td><td>NONE（绝对）/ CLAMP_TO_GROUND（贴地）/ RELATIVE_TO_GROUND</td></tr>
+<tr><td class="mono">color</td><td>Color</td><td>颜色叠加（对图片染色）</td></tr>
+</table>
+</div>
+
+<div class="extend"><div class="title">延伸：Canvas 动态图标的优势</div>
+<p>不需要外部图片文件（无 404 风险），可以动态改变颜色/形状/文字（如根据状态生成不同颜色），性能开销极小（36×36 像素）。面试时强调"用 Canvas API 动态生成矢量图标 → toDataURL → Billboard image"这条链路。</p>
+</div>
+
+
+<!-- ==================== 节点9 ==================== -->
+<h2 id="n9">节点9：标牌删除 — scene.pick 命中 + remove</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>点击"删除标牌"按钮（红色高亮）→ 光标变手型 → 左键点击标牌 → scene.pick 命中 + viewer.entities.remove()</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useEventHandler.ts</span><span>第387-414行</span></div>
+<pre><span class="kw">function</span> <span class="fn">startDeleteBillboard</span>() {
+  store.<span class="fn">setDrawingMode</span>(<span class="str">'deleteBillboard'</span>);
+  viewer.scene.canvas.style.cursor = <span class="str">'pointer'</span>;  <span class="cm">// 手型光标</span>
+
+  h.<span class="fn">setInputAction</span>((click) =&gt; {
+    <span class="kw">const</span> picked = viewer.scene.<span class="fn">pick</span>(click.position); <span class="cm">// ① GPU 射线拾取</span>
+    <span class="kw">if</span> (picked?.id <span class="kw">instanceof</span> Cesium.Entity) {
+      <span class="kw">if</span> (picked.id.billboard) {                     <span class="cm">// ② 确认是标牌</span>
+        viewer.entities.<span class="fn">remove</span>(picked.id);           <span class="cm">// ③ 从 EntityCollection 删除</span>
+      }
+    }
+  }, LEFT_CLICK);
+
+  h.<span class="fn">setInputAction</span>(() =&gt; <span class="fn">startPickHandler</span>(), RIGHT_CLICK); <span class="cm">// 右键退出</span>
+}</pre>
+</div>
+
+<div class="explain"><span class="title">关键判断</span>
+<code>picked.id.billboard</code> — 每个 Entity 可以同时拥有多种 Graphics（point + billboard + label 等）。通过检查 <code>.billboard</code> 属性是否存在，确保只删除标牌实体，不误删传感器或分析多边形。</div>
+
+
+<!-- ==================== 节点10 ==================== -->
+<h2 id="n10">节点10：巡检飞行 — Camera.flyTo 链式调用</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>PatrolControl 按钮 → useFlyPath → camera.flyTo → complete 回调链式触发 nextPoint</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useFlyPath.ts</span><span>巡检飞行</span></div>
+<pre><span class="kw">const</span> defaultPath = [
+  { lon: <span class="nu">119.6518</span>, lat: <span class="nu">29.0833</span>, height: <span class="nu">3000</span>, heading: <span class="nu">0</span>, pitch: -<span class="nu">0.5</span>, duration: <span class="nu">2</span> },
+  { lon: <span class="nu">119.6658</span>, lat: <span class="nu">29.0762</span>, height: <span class="nu">1500</span>, heading: <span class="nu">90</span>, pitch: -<span class="nu">0.3</span>, duration: <span class="nu">2</span> },
+  { lon: <span class="nu">119.6351</span>, lat: <span class="nu">29.0948</span>, height: <span class="nu">800</span>, heading: <span class="nu">270</span>, pitch: -<span class="nu">0.6</span>, duration: <span class="nu">3</span> },
+];
+
+viewer.camera.<span class="fn">flyTo</span>({
+  destination: Cesium.Cartesian3.<span class="fn">fromDegrees</span>(lon, lat, height),
+  orientation: { heading: ..., pitch: ..., roll: <span class="nu">0</span> },
+  duration: point.duration,
+  easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+  complete: () =&gt; { <span class="kw">if</span> (!paused) <span class="fn">nextPoint</span>(); },  <span class="cm">// 🔑 链式调用</span>
+});</pre>
+</div>
+
+<h3>Camera.flyTo 参数全解</h3>
+<table>
+<tr><th style="width:18%">参数</th><th style="width:10%">类型</th><th>说明</th></tr>
+<tr><td class="mono">destination</td><td>Cartesian3 | Rectangle</td><td>飞行终点（3D 位置或矩形范围）</td></tr>
+<tr><td class="mono">orientation</td><td>{heading, pitch, roll}</td><td>到达时的相机朝向。heading=水平旋转（0=北）pitch=俯仰（负数=向下看）roll=翻滚</td></tr>
+<tr><td class="mono">duration</td><td>Number</td><td>飞行时长（秒），默认 3.0</td></tr>
+<tr><td class="mono">easingFunction</td><td>EasingFunction</td><td>缓动函数。QUADRATIC_IN_OUT = 慢→快→慢（最自然）</td></tr>
+<tr><td class="mono">complete</td><td>Callback</td><td>飞行完成后的回调。<strong>本项目利用此回调实现巡检链式飞行</strong></td></tr>
+<tr><td class="mono">cancel</td><td>Callback</td><td>飞行被取消时触发（用户手动拖拽地图）</td></tr>
+<tr><td class="mono">maximumHeight</td><td>Number</td><td>路径最大高度（避免飞太高）</td></tr>
+</table>
+
+<div class="interview"><div class="title">面试要点：heading/pitch/roll 的含义</div>
+<ul style="margin-left:18px">
+<li><strong>heading（偏航角）</strong>：水平旋转。0°=正北，90°=正东</li>
+<li><strong>pitch（俯仰角）</strong>：<strong>负值=向下看</strong>（Cesium 约定）。0°=水平，-90°(-π/2)=竖直向下</li>
+<li><strong>roll（翻滚角）</strong>：绕视线轴旋转，通常为 0</li>
+</ul>
+</div>
+
+<div class="extend"><div class="title">延伸：Camera 全部移动方法</div>
+<table>
+<tr><th>方法</th><th>特点</th></tr>
+<tr><td class="mono">flyTo(options)</td><td>有动画、缓动、complete 回调</td></tr>
+<tr><td class="mono">setView(options)</td><td><strong>瞬间跳转</strong>，无动画（初始化视角用）</td></tr>
+<tr><td class="mono">flyToBoundingSphere(bs)</td><td>飞到能完整看到包围球的范围</td></tr>
+<tr><td class="mono">lookAt(target, offset)</td><td>不移动，仅旋转朝向目标</td></tr>
+<tr><td class="mono">zoomIn/zoomOut(amount)</td><td>沿视线前进/后退</td></tr>
+</table>
+</div>
+
+
+<!-- ==================== 节点11 ==================== -->
+<h2 id="n11">节点11：坐标转换工具 — 五大坐标系</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>被 useEventHandler 的 finishAreaQuery 调用，将 Cartesian3 多边形顶点转为 WGS84 经纬度用于点在多边形判定</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/composables/useCoordinateTransform.ts</span></div>
+<pre><span class="cm">// WGS84 → ECEF</span>
+<span class="kw">function</span> <span class="fn">wgs84ToCartesian</span>(lon, lat, alt = <span class="nu">0</span>) {
+  <span class="kw">return</span> Cesium.Cartesian3.<span class="fn">fromDegrees</span>(lon, lat, alt);
+}
+<span class="cm">// ECEF → WGS84（本项目核心调用：区域分析中 Cartesian3 顶点 → lon/lat）</span>
+<span class="kw">function</span> <span class="fn">cartesianToWgs84</span>(cartesian) {
+  <span class="kw">const</span> cartographic = Cesium.Cartographic.<span class="fn">fromCartesian</span>(cartesian);
+  <span class="kw">return</span> { lon: Cesium.Math.<span class="fn">toDegrees</span>(cartographic.longitude),
+           lat: Cesium.Math.<span class="fn">toDegrees</span>(cartographic.latitude),
+           height: cartographic.height };
+}
+<span class="cm">// 局部 ENU 变换矩阵</span>
+<span class="kw">function</span> <span class="fn">createLocalToWorldMatrix</span>(originLon, originLat) {
+  <span class="kw">return</span> Cesium.Transforms.<span class="fn">eastNorthUpToFixedFrame</span>(
+    Cesium.Cartesian3.<span class="fn">fromDegrees</span>(originLon, originLat));
+}</pre>
+</div>
+
+<h3>Cesium 五大坐标系</h3>
+<table>
+<tr><th style="width:16%">坐标系</th><th style="width:18%">Cesium 类型</th><th style="width:10%">单位</th><th>使用场景</th></tr>
+<tr><td><strong>WGS84 经纬度</strong></td><td class="mono">(lon, lat, height)</td><td>度, 米</td><td>人类可读的输入/输出</td></tr>
+<tr><td><strong>ECEF 地心直角</strong></td><td class="mono">Cartesian3</td><td>米</td><td><strong>Cesium 内部标准。</strong>GPU 渲染全程用此坐标系</td></tr>
+<tr><td><strong>Cartographic 弧度</strong></td><td class="mono">Cartographic</td><td>弧度, 米</td><td>中间转换层（很多 API 接受 Cartographic）</td></tr>
+<tr><td><strong>Screen 屏幕像素</strong></td><td class="mono">Cartesian2</td><td>像素</td><td>鼠标事件、弹窗定位</td></tr>
+<tr><td><strong>ENU 局部切平面</strong></td><td class="mono">Matrix4</td><td>米</td><td>局部空间计算（"在建筑物前方10米"）</td></tr>
+</table>
+
+<div class="explain"><span class="title">为什么 Cesium 内部用 ECEF？</span>
+经纬度是球面坐标，加减运算没有几何意义（179° + 2° = 跨日期变更线）。ECEF 是直角坐标 (x,y,z 单位米)，向量运算（距离、叉积、点积、矩阵变换）直接可用。GPU 顶点着色器天然工作在直角坐标系中。</div>
+
+
+<!-- ==================== 节点12 ==================== -->
+<h2 id="n12">节点12：全局状态 — Pinia Store</h2>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;margin:12px 0;font-size:14px"><strong>📍 在主线中的位置：</strong>贯穿全项目。任何交互结果都通过 Store 共享给所有 UI 组件</div>
+
+<div class="code-block">
+<div class="header"><span class="file">📄 src/stores/viewerStore.ts</span></div>
+<pre><span class="kw">export const</span> useViewerStore = <span class="fn">defineStore</span>(<span class="str">'viewer'</span>, {
+  state: () =&gt; ({
+    popupInfo: <span class="kw">null</span>,              <span class="cm">// InfoPopup 弹窗数据</span>
+    selectedEntities: [],        <span class="cm">// 框选结果</span>
+    layers: [],                  <span class="cm">// LayerPanel 图层列表</span>
+    isPatrolActive: <span class="kw">false</span>,      <span class="cm">// PatrolControl 按钮状态</span>
+    currentDrawingMode: <span class="str">'pick'</span>,  <span class="cm">// ToolBar 按钮高亮 + DrawingTools 显隐</span>
+    statsCount: <span class="nu">0</span>,              <span class="cm">// StatsDashboard 显示</span>
+    areaQueryResult: <span class="kw">null</span>,       <span class="cm">// 区域分析统计 + ToolBar 清除按钮显隐</span>
+  }),
+  actions: {
+    <span class="fn">showPopup</span>(info) { <span class="kw">this</span>.popupInfo = info; },                <span class="cm">// 触发 InfoPopup 渲染</span>
+    <span class="fn">setDrawingMode</span>(mode) { <span class="kw">this</span>.currentDrawingMode = mode; }, <span class="cm">// 触发 ToolBar 高亮</span>
+    <span class="fn">setAreaQueryResult</span>(result) { <span class="kw">this</span>.areaQueryResult = result; }, <span class="cm">// 触发 StatsDashboard</span>
+    <span class="cm">// ... addLayer, removeLayer, setPatrolStatus 等</span>
+  }
+});</pre>
+</div>
+
+<div class="explain"><span class="title">响应式数据流</span>
+<code>useEventHandler</code> 调用 <code>store.showPopup(data)</code> → Pinia Store 更新 → Vue computed 自动重算 → InfoPopup 的 <code>v-if</code> 变为 true → Element Plus Card 在屏幕坐标处显示。<strong>全程无手动 DOM 操作。</strong></div>
+
+
+<!-- ==================== 面试速查 ==================== -->
+<h2 id="interview">面试速查 &amp; 常见追问</h2>
+
+<h3>API 快速查找表</h3>
+<table>
+<tr><th style="width:28%">你想做什么？</th><th style="width:40%">用什么 API？</th><th>在哪个文件？</th></tr>
+<tr><td>创建 Viewer</td><td class="mono">new Cesium.Viewer(container, options)</td><td>useViewer.ts:15</td></tr>
+<tr><td>添加高德底图</td><td class="mono">UrlTemplateImageryProvider({ url, subdomains })</td><td>CesiumViewer.vue:65</td></tr>
+<tr><td>加载地形</td><td class="mono">Cesium.createWorldTerrainAsync()</td><td>CesiumViewer.vue:76</td></tr>
+<tr><td>加载 3D 建筑</td><td class="mono">Cesium.createOsmBuildingsAsync()</td><td>CesiumViewer.vue:84</td></tr>
+<tr><td>加载 GeoJSON</td><td class="mono">Cesium.GeoJsonDataSource.load(url, options)</td><td>CesiumViewer.vue:101</td></tr>
+<tr><td>海量点渲染</td><td class="mono">new Cesium.PointPrimitiveCollection()</td><td>useMassivePoints.ts:13</td></tr>
+<tr><td>鼠标事件</td><td class="mono">new ScreenSpaceEventHandler(canvas)</td><td>useEventHandler.ts:36</td></tr>
+<tr><td>模式切换</td><td class="mono">removeInputAction() + setInputAction()</td><td>useEventHandler.ts:41-47</td></tr>
+<tr><td>拾取对象</td><td class="mono">viewer.scene.pick(windowPosition)</td><td>useEventHandler.ts:138</td></tr>
+<tr><td>拾取地球表面坐标</td><td class="mono">viewer.scene.pickPosition(windowPosition)</td><td>useEventHandler.ts:282</td></tr>
+<tr><td>经纬度→ECEF</td><td class="mono">Cartesian3.fromDegrees(lon, lat, alt)</td><td>useCoordinateTransform.ts:4</td></tr>
+<tr><td>ECEF→经纬度</td><td class="mono">Cartographic.fromCartesian() + Math.toDegrees()</td><td>useCoordinateTransform.ts:8</td></tr>
+<tr><td>创建多边形</td><td class="mono">entity({ polygon: { hierarchy: new PolygonHierarchy(), material } })</td><td>useEventHandler.ts:192</td></tr>
+<tr><td>创建标牌</td><td class="mono">entity({ billboard: { image, verticalOrigin, scale } })</td><td>useEventHandler.ts:285</td></tr>
+<tr><td>Canvas 动态图标</td><td class="mono">canvas.toDataURL() → billboard.image</td><td>useEventHandler.ts:298</td></tr>
+<tr><td>飞行到位置</td><td class="mono">camera.flyTo({ destination, orientation, duration, complete })</td><td>useFlyPath.ts:21</td></tr>
+<tr><td>点在多边形判定</td><td class="mono">射线投射法 (ray-casting)</td><td>useEventHandler.ts:82</td></tr>
+<tr><td>删除 Entity</td><td class="mono">viewer.entities.remove(entity)</td><td>useEventHandler.ts:402</td></tr>
+<tr><td>窗口自适应</td><td class="mono">viewer.resize()</td><td>useViewer.ts:48</td></tr>
+<tr><td>局部 ENU 矩阵</td><td class="mono">Transforms.eastNorthUpToFixedFrame()</td><td>useCoordinateTransform.ts:22</td></tr>
+</table>
+
+<h3>10 道面试高频追问</h3>
+
+<div class="interview"><div class="title">Q1：Entity API 和 Primitive API 的区别？</div>
+<p>Entity 是高层封装（语义化属性、内置拾取、properties 自定义数据），<strong>会被 Cesium 正常渲染</strong>，但它的核心价值在于交互——<code>scene.pick()</code> 命中后返回 Entity 引用和 properties，支撑 InfoPopup 弹窗和区域分析统计。Primitive 是底层 GPU 接口（所有点合并为一次 Draw Call），<strong>也会被渲染</strong>但不可拾取，纯为性能优化。本项目两层叠加使用：Entity 层承载所有交互逻辑和数据，Primitive 层以 GPU 批量方式提供流畅的视觉渲染。</p></div>
+
+<div class="interview"><div class="title">Q2：geometricError 是什么？怎么影响 LOD？</div>
+<p>3D Tiles 中每个 tile 的屏幕误差阈值。值越大，当前 tile 越"够用"，不会加载更精细的子 tile。调小它让建筑更清晰但加载量增大。Cesium 每帧计算 tile 投影到屏幕的像素误差，与 geometricError 比较决定是否切换 LOD。</p></div>
+
+<div class="interview"><div class="title">Q3：Cesium 中怎么处理坐标系转换？</div>
+<p>日常流程：用户输入经纬度 → <code>Cartesian3.fromDegrees()</code> → ECEF（Cesium 内部）→ GPU 模型-视图-投影变换流水线 → 屏幕像素。拾取时反向：屏幕像素 → <code>scene.pick()</code> → ECEF → <code>Cartographic.fromCartesian()</code> → 经纬度输出。</p></div>
+
+<div class="interview"><div class="title">Q4：为什么地图显示非常小？</div>
+<p>90% 是忘了导入 <code>cesium/Build/Cesium/Widgets/widgets.css</code>。剩下 10% 是容器 div 没设宽高或 CESIUM_BASE_URL 错误。</p></div>
+
+<div class="interview"><div class="title">Q5：requestRenderMode 是干什么的？</div>
+<p>默认 Cesium 每帧都在渲染（类似游戏引擎）。开启后只在必要时渲染（相机移动、Entity 变化、时钟前进），空闲时 CPU/GPU 占用接近 0。配合 <code>maximumRenderTimeChange: Infinity</code> 最佳。</p></div>
+
+<div class="interview"><div class="title">Q6：怎么实现点击地图放置标牌？</div>
+<p>ScreenSpaceEventHandler 监听 LEFT_CLICK → <code>scene.pickPosition()</code> 获取地球表面坐标 → <code>viewer.entities.add({ billboard: { image } })</code>。图标可用外部 URL 或 Canvas 动态绘制 → toDataURL。</p></div>
+
+<div class="interview"><div class="title">Q7：GeoJsonDataSource.load 内部做了什么？</div>
+<p>HTTP 请求 → JSON 解析 → 遍历 Feature → 根据 geometry.type 创建 Cesium Entity → 映射 properties → 应用样式（stroke/fill/markerSize）→ 返回 DataSource 实例。</p></div>
+
+<div class="interview"><div class="title">Q8：怎么加载天地图/高德底图？</div>
+<p>使用 <code>UrlTemplateImageryProvider</code>，配置 URL 模板（含 {z}/{x}/{y} 占位符）和 subdomains。高德：<code>webrd0{s}.is.autonavi.com</code> + 4 个子域名。</p></div>
+
+<div class="interview"><div class="title">Q9：怎么优化 Cesium 性能？</div>
+<ol style="margin-left:18px"><li><code>requestRenderMode: true</code>（减少无意义渲染）</li><li>海量点用 <code>PointPrimitiveCollection</code></li><li>3D Tiles 适当调大 <code>maximumScreenSpaceError</code></li><li>限制 <code>maximumMemoryUsage</code></li><li>关闭不需要的场景效果（光照、大气、雾）</li></ol></div>
+
+<div class="interview"><div class="title">Q10：如果 Cesium Ion Token 失效会怎样？</div>
+<p>依赖 Ion 的功能：createWorldTerrainAsync（地形）、createOsmBuildingsAsync（3D 建筑）、Bing Maps 底图。不依赖的：UrlTemplateImageryProvider、Entity/Primitive 渲染、GeoJsonDataSource。本项目用 try/catch 包裹所有 Ion 依赖，失败后降级。</p></div>
+
+<p style="margin-top:40px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:13px">
+📄 基于项目：金华智慧城市 — 基础设施态势监控平台 (Vue 3 + Cesium.js + Element Plus + Pinia) &nbsp;|&nbsp; 共 12 个主线节点 &nbsp;|&nbsp; 涵盖 30+ Cesium API
+</p>
+
+</main>
+</body>
+</html>
