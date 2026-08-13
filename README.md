@@ -58,6 +58,9 @@
 - 🗂️ **图层管理**：控制 3D 建筑、传感器图层可见性与透明度
 - 🎨 **状态着色**：传感器按状态区分颜色（绿色=正常、红色=告警）
 
+<img width="2556" height="1419" alt="image" src="https://github.com/user-attachments/assets/e749a5d2-3c3a-4538-b9f5-2c642b15430b" />
+
+
 ---
 
 ## 🔄 项目流程
